@@ -49,10 +49,27 @@ export class GuessSkyObjectGameRepository {
   async findBySpaceSkyObjectId(
     spaceSkyObjectId: number,
   ): Promise<GuessSkyObjectGame | null> {
+    // withDeleted : une partie en cours doit pouvoir se terminer (et compter dans
+    // les statistiques) même si l'objet a été supprimé entre-temps.
     return this.repository.findOne({
       where: { spaceSkyObject: { id: spaceSkyObjectId } },
       relations: ['spaceSkyObject'],
+      withDeleted: true,
     });
+  }
+
+  async findById(id: number): Promise<GuessSkyObjectGame | null> {
+    return this.repository.findOneBy({ id });
+  }
+
+  async isTodaysGame(id: number): Promise<boolean> {
+    const today = new Date().toISOString().split('T')[0];
+    const schedule = await this.dailyGameScheduleRepository.findByDate(today);
+    return schedule?.guessSkyObjectGame?.id === id;
+  }
+
+  async softDelete(id: number): Promise<void> {
+    await this.repository.softDelete(id);
   }
 
   async findAllEnabled(): Promise<GuessSkyObjectGame[]> {
@@ -109,6 +126,21 @@ export class GuessSkyObjectGameRepository {
   }
 
   async create(spaceSkyObjectId: number): Promise<GuessSkyObjectGame> {
+    const deleted = await this.repository.findOne({
+      where: { spaceSkyObject: { id: spaceSkyObjectId } },
+      relations: ['spaceSkyObject'],
+      withDeleted: true,
+    });
+    
+    if (deleted?.deletedAt) {
+      await this.repository.restore(deleted.id);
+      await this.repository.update(deleted.id, { isEnabled: true });
+      return this.repository.findOneOrFail({
+        where: { id: deleted.id },
+        relations: ['spaceSkyObject'],
+      });
+    }
+
     const entity = this.repository.create({
       spaceSkyObject: { id: spaceSkyObjectId },
     });
@@ -124,7 +156,10 @@ export class GuessSkyObjectGameRepository {
     attemptsUsed: number,
     won: boolean,
   ): Promise<void> {
-    const game = await this.repository.findOneBy({ id });
+    const game = await this.repository.findOne({
+      where: { id },
+      withDeleted: true,
+    });
 
     const totalPlayed = game.totalPlayed + 1;
     const totalWon = game.totalWon + (won ? 1 : 0);

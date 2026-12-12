@@ -41,6 +41,7 @@ export enum SuccessMessage {
   AVAILABLE_GAMES_FETCHED = 'Jeux disponibles récupérés avec succès',
   GUESS_SKY_OBJECT_GAME_CREATED = 'Objet activé pour le jeu avec succès',
   GUESS_SKY_OBJECT_GAME_UPDATED = "Configuration de l'objet mise à jour",
+  GUESS_SKY_OBJECT_GAME_DELETED = "Objet retiré du jeu avec succès",
   GUESS_SKY_OBJECT_GAME_FETCHED_ALL = 'Objets du jeu récupérés avec succès',
   DAILY_SCHEDULE_FETCHED = 'Historique du daily récupéré avec succès',
   GAME_STARTED = 'Partie démarrée avec succès',

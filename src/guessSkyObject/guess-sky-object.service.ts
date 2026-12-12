@@ -1,4 +1,10 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
+import { ErrorMessage } from '../common/enum/error.enum';
 import {
   PlayableGame,
   SelectedContent,
@@ -58,6 +64,7 @@ export class GuessSkyObjectService implements PlayableGame {
     const spaceSkyObject = await this.spaceSkyObjectRepository.findOneById(
       session.contentId,
     );
+  
     if (!spaceSkyObject) {
       throw new BadRequestException('Objet introuvable');
     }
@@ -111,11 +118,13 @@ export class GuessSkyObjectService implements PlayableGame {
     const game = await this.guessSkyObjectGameRepository.findBySpaceSkyObjectId(
       session.contentId,
     );
-    await this.guessSkyObjectGameRepository.incrementStats(
-      game.id,
-      data.attemptsUsed,
-      won,
-    );
+    if (game) {
+      await this.guessSkyObjectGameRepository.incrementStats(
+        game.id,
+        data.attemptsUsed,
+        won,
+      );
+    }
 
     await this.guessSkyObjectStatsRepository.incrementOnFinish(
       session.mode,
@@ -156,11 +165,22 @@ export class GuessSkyObjectService implements PlayableGame {
       revealedTiles: data.revealedTileIndexes,
       partialName,
       revealedHints,
-      ...(isFinished && {
-        fullName: spaceSkyObject.name,
-        objectImage: spaceSkyObject.objectImage,
-      }),
+      objectImage: spaceSkyObject.objectImage,
+      ...(isFinished && { fullName: spaceSkyObject.name }),
     };
+  }
+
+  async deleteGame(id: number): Promise<void> {
+    const game = await this.guessSkyObjectGameRepository.findById(id);
+    if (!game) {
+      throw new NotFoundException(ErrorMessage.GUESS_SKY_OBJECT_GAME_NOT_FOUND);
+    }
+
+    if (await this.guessSkyObjectGameRepository.isTodaysGame(id)) {
+      throw new ConflictException(ErrorMessage.GUESS_SKY_OBJECT_GAME_IS_TODAYS);
+    }
+
+    await this.guessSkyObjectGameRepository.softDelete(id);
   }
 
   async getGlobalStats(mode: GameMode) {

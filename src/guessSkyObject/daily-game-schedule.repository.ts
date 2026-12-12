@@ -18,6 +18,7 @@ export class DailyGameScheduleRepository {
   async findByDate(date: string): Promise<DailyGameSchedule | null> {
     return this.repository.findOne({
       where: { date },
+      withDeleted: true,
       relations: ['guessSkyObjectGame', 'guessSkyObjectGame.spaceSkyObject'],
     });
   }
@@ -47,6 +48,7 @@ export class DailyGameScheduleRepository {
       .createQueryBuilder('schedule')
       .leftJoinAndSelect('schedule.guessSkyObjectGame', 'game')
       .leftJoinAndSelect('game.spaceSkyObject', 'spaceSkyObject')
+      .withDeleted()
       .orderBy('schedule.date', 'DESC');
 
     return this.paginationService.paginate(queryBuilder, options);

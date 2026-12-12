@@ -9,6 +9,7 @@ import {
   UseGuards,
   HttpStatus,
   Patch,
+  Delete,
 } from '@nestjs/common';
 import { GameService } from '../game/game.service';
 import { GuessSkyObjectService } from './guess-sky-object.service';
@@ -175,6 +176,19 @@ export class GuessSkyObjectController {
     return {
       code: HttpStatus.OK,
       message: SuccessMessage.GUESS_SKY_OBJECT_GAME_UPDATED,
+      data: null,
+    };
+  }
+
+  @Auth(Role.Moderator)
+  @Delete('games/:id')
+  async deleteGame(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<ApiResponse<null>> {
+    await this.guessSkyObjectService.deleteGame(id);
+    return {
+      code: HttpStatus.OK,
+      message: SuccessMessage.GUESS_SKY_OBJECT_GAME_DELETED,
       data: null,
     };
   }

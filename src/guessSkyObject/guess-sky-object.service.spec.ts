@@ -1,5 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { BadRequestException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { GuessSkyObjectService } from './guess-sky-object.service';
 import { SpaceSkyObjectRepository } from '../spaceSkyObject/space-sky-object.repository';
 import { GuessSkyObjectGameRepository } from './guess-sky-object-game.repository';
@@ -25,6 +29,9 @@ describe('GuessSkyObjectService', () => {
       | 'findRandomEnabled'
       | 'findBySpaceSkyObjectId'
       | 'incrementStats'
+      | 'findById'
+      | 'isTodaysGame'
+      | 'softDelete'
     >
   >;
   let guessSkyObjectStatsRepository: jest.Mocked<
@@ -103,6 +110,9 @@ describe('GuessSkyObjectService', () => {
       findRandomEnabled: jest.fn(),
       findBySpaceSkyObjectId: jest.fn(),
       incrementStats: jest.fn(),
+      findById: jest.fn(),
+      isTodaysGame: jest.fn(),
+      softDelete: jest.fn(),
     };
     guessSkyObjectStatsRepository = {
       incrementOnFinish: jest.fn(),
@@ -389,7 +399,7 @@ describe('GuessSkyObjectService', () => {
         { key: 'constellationName', value: 'Orion' },
       ]);
       expect(view).not.toHaveProperty('fullName');
-      expect(view).not.toHaveProperty('objectImage');
+      expect(view.objectImage).toBe(spaceSkyObject.objectImage);
     });
 
     it('reveals the full name and image when the game is finished', async () => {
@@ -406,6 +416,32 @@ describe('GuessSkyObjectService', () => {
       expect(view.partialName).toBe('Orion Nebula');
       expect(view.fullName).toBe('Orion Nebula');
       expect(view.objectImage).toBe('orion.png');
+    });
+  });
+
+  describe('deleteGame', () => {
+    it('soft deletes a game that is not the daily object', async () => {
+      guessSkyObjectGameRepository.findById.mockResolvedValue(buildGame());
+      guessSkyObjectGameRepository.isTodaysGame.mockResolvedValue(false);
+
+      await service.deleteGame(5);
+
+      expect(guessSkyObjectGameRepository.softDelete).toHaveBeenCalledWith(5);
+    });
+
+    it('throws NotFoundException when the game does not exist', async () => {
+      guessSkyObjectGameRepository.findById.mockResolvedValue(null);
+
+      await expect(service.deleteGame(99)).rejects.toThrow(NotFoundException);
+      expect(guessSkyObjectGameRepository.softDelete).not.toHaveBeenCalled();
+    });
+
+    it("throws ConflictException for today's daily object", async () => {
+      guessSkyObjectGameRepository.findById.mockResolvedValue(buildGame());
+      guessSkyObjectGameRepository.isTodaysGame.mockResolvedValue(true);
+
+      await expect(service.deleteGame(5)).rejects.toThrow(ConflictException);
+      expect(guessSkyObjectGameRepository.softDelete).not.toHaveBeenCalled();
     });
   });
 

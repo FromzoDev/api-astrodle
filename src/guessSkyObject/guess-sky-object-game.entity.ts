@@ -4,6 +4,7 @@ import {
   PrimaryGeneratedColumn,
   OneToOne,
   JoinColumn,
+  DeleteDateColumn,
 } from 'typeorm';
 import { SpaceSkyObject } from '../spaceSkyObject/space-sky-object.entity';
 
@@ -39,4 +40,7 @@ export class GuessSkyObjectGame {
 
   @Column({ type: 'simple-json', default: '{}' })
   winCountByAttemptNumber: Record<number, number>;
+
+  @DeleteDateColumn()
+  deletedAt?: Date;
 }

@@ -37,6 +37,7 @@ async function bootstrap() {
       'http://example.com',
       'https://panel-preprod.astrodle.fr',
       'https://preprod.astrodle.fr',
+      'http://192.168.1.11:3002',
     ],
     credentials: true,
   });

@@ -7,6 +7,8 @@ import {
   UpdateDateColumn,
   JoinColumn,
   ManyToOne,
+  ManyToMany,
+  JoinTable,
 } from 'typeorm';
 import { ObjectType } from '../common/enum/object-type.enum';
 import { Personality } from '../personality/personality.entity';
@@ -51,6 +53,14 @@ export class SpaceSkyObject {
   @ManyToOne(() => Telescope, (telescope) => telescope.observations)
   @JoinColumn({ name: 'telescopeId' })
   telescope: Telescope;
+
+  @ManyToMany(() => Telescope, (telescope) => telescope.secondaryObservations)
+  @JoinTable({
+    name: 'space_sky_object_secondary_telescope',
+    joinColumn: { name: 'spaceSkyObjectId', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'telescopeId', referencedColumnName: 'id' },
+  })
+  secondaryTelescopes?: Telescope[];
 
   @CreateDateColumn()
   createdAt: Date;

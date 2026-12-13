@@ -87,7 +87,7 @@ export class GuessSkyObjectService implements PlayableGame {
     const newTile = pickRandomUnused([0, 1, 2, 3, 4, 5, 6, 7, 8],data.revealedTileIndexes, );
     const namePositions = Array.from({ length: data.nameLength }, (_, i) => i);
     const newLetter = pickRandomUnused( namePositions, data.revealedLetterIndexes, );
-    const newHint = pickRandomHint(data.revealedHintKeys);
+    const newHint = pickRandomHint(data.revealedHintKeys, spaceSkyObject);
 
     const updatedData: GuessSkyObjectSessionData = {
       ...data,

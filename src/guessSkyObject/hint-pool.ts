@@ -3,6 +3,7 @@ import { formatPartialDate } from '../common/utils/partial-date';
 
 export interface HintDefinition {
   key: string;
+  optional?: boolean;
   resolve: (object: SpaceSkyObject) => string | number | null;
 }
 
@@ -71,5 +72,18 @@ export const HINT_POOL: HintDefinition[] = [
   {
     key: 'telescope.telescopeImage',
     resolve: (o) => o.telescope?.telescopeImage ?? null,
+  },
+  {
+    key: 'telescope.secondaryTelescopes',
+    optional: true,
+    resolve: (o) =>
+      o.secondaryTelescopes?.length
+        ? JSON.stringify(
+            o.secondaryTelescopes.map((t) => ({
+              name: t.name,
+              image: t.telescopeImage ?? null,
+            })),
+          )
+        : null,
   },
 ];

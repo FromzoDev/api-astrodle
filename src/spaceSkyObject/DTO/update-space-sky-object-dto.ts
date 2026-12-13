@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { ObjectType } from '../../common/enum/object-type.enum';
+import { toNumberArray } from './to-number-array';
 
 export class updateSpaceSkyObjectDTO {
   @ApiProperty({ required: false })
@@ -92,4 +93,15 @@ export class updateSpaceSkyObjectDTO {
   @Type(() => Number)
   @IsInt()
   telescopeId?: number;
+
+  @ApiProperty({
+    required: false,
+    type: [Number],
+    description:
+      'IDs des télescopes secondaires. Absent = inchangé, vide = tous retirés',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => toNumberArray(value))
+  @IsInt({ each: true })
+  secondaryTelescopeIds?: number[];
 }

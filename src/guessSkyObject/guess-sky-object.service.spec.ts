@@ -308,6 +308,7 @@ describe('GuessSkyObjectService', () => {
         'telescope.telescopeLocation',
         'telescope.telescopeSpectrum',
         'telescope.telescopeImage',
+        'telescope.secondaryTelescopes',
       ];
       const data: GuessSkyObjectSessionData = {
         ...defaultData(),

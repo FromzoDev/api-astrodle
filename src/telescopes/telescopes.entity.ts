@@ -61,6 +61,12 @@ export class Telescope {
   @OneToMany(() => SpaceSkyObject, (spaceSkyObject) => spaceSkyObject.telescope)
   observations?: SpaceSkyObject[];
 
+  @ManyToMany(
+    () => SpaceSkyObject,
+    (spaceSkyObject) => spaceSkyObject.secondaryTelescopes,
+  )
+  secondaryObservations?: SpaceSkyObject[];
+
   @CreateDateColumn()
   createdAt: Date;
 

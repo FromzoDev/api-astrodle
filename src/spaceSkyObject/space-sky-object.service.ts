@@ -54,6 +54,31 @@ export class SpaceSkyObjectService {
     }
   }
 
+  private async resolveSecondaryTelescopes(
+    ids: number[],
+    mainTelescopeId: number | undefined,
+  ): Promise<Telescope[]> {
+    const uniqueIds = [...new Set(ids)];
+    if (uniqueIds.length === 0) return [];
+
+    if (mainTelescopeId === undefined) {
+      throw new BadRequestException(
+        'Un télescope principal est requis pour ajouter des télescopes secondaires',
+      );
+    }
+    if (uniqueIds.includes(mainTelescopeId)) {
+      throw new BadRequestException(
+        'Le télescope principal ne peut pas être aussi secondaire',
+      );
+    }
+
+    const telescopes = await this.telescopeRepository.findByIds(uniqueIds);
+    if (telescopes.length !== uniqueIds.length) {
+      throw new BadRequestException('Télescope introuvable');
+    }
+    return telescopes;
+  }
+
   async createSpaceSkyObject(
     dto: createSpaceSkyObjectDTO,
     file?: MulterFile,
@@ -79,6 +104,11 @@ export class SpaceSkyObjectService {
         }
       }
 
+      const secondaryTelescopes = await this.resolveSecondaryTelescopes(
+        dto.secondaryTelescopeIds ?? [],
+        telescope?.id,
+      );
+
       const saved = await this.spaceSkyObjectRepository.createSpaceSkyObject({
         name: dto.name,
         constellationName: dto.constellationName,
@@ -89,6 +119,7 @@ export class SpaceSkyObjectService {
         description: dto.description,
         discoverer,
         telescope,
+        secondaryTelescopes,
       });
 
       if (file) {
@@ -142,6 +173,16 @@ export class SpaceSkyObjectService {
         }
       }
 
+      const secondaryIds =
+        dto.secondaryTelescopeIds ??
+        (dto.telescopeId !== undefined
+          ? spaceSkyObject.secondaryTelescopes?.map((t) => t.id)
+          : undefined);
+      const secondaryTelescopes =
+        secondaryIds !== undefined
+          ? await this.resolveSecondaryTelescopes(secondaryIds, telescope?.id)
+          : undefined;
+
       let objectImage: string | undefined;
       if (file) {
         objectImage = await this.imageUploadService.uploadImage(
@@ -155,6 +196,7 @@ export class SpaceSkyObjectService {
       }
 
       const { discoveryDate, ...rest } = dto;
+      delete rest.secondaryTelescopeIds;
       const updated = await this.spaceSkyObjectRepository.updateSpaceSkyObject(
         id,
         {
@@ -162,6 +204,7 @@ export class SpaceSkyObjectService {
           ...toDateFields('discoveryDate', discoveryDate),
           discoverer,
           telescope,
+          ...(secondaryTelescopes !== undefined && { secondaryTelescopes }),
           ...(objectImage && { objectImage }),
         },
       );

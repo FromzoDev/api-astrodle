@@ -1,3 +1,4 @@
+import type { DatePrecision } from '../common/utils/partial-date';
 import {
   Entity,
   Column,
@@ -24,8 +25,14 @@ export class Personality {
   @Column()
   dateOfBirth: Date;
 
+  @Column({ type: 'varchar', default: 'day' })
+  dateOfBirthPrecision: DatePrecision;
+
   @Column({ nullable: true })
   dateOfDeath?: Date;
+
+  @Column({ type: 'varchar', default: 'day' })
+  dateOfDeathPrecision: DatePrecision;
 
   @Column()
   nationality: Country;

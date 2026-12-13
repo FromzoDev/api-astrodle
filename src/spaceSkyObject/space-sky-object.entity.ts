@@ -1,3 +1,4 @@
+import type { DatePrecision } from '../common/utils/partial-date';
 import {
   Entity,
   Column,
@@ -24,6 +25,9 @@ export class SpaceSkyObject {
 
   @Column()
   discoveryDate: Date;
+
+  @Column({ type: 'varchar', default: 'day' })
+  discoveryDatePrecision: DatePrecision;
 
   @Column()
   objectType: ObjectType;

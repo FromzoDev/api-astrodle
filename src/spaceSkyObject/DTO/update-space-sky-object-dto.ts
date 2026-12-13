@@ -1,11 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { IsPartialDate } from '../../common/utils/partial-date';
 import {
   IsString,
   IsEnum,
   IsNumber,
-  IsDateString,
   IsOptional,
   IsInt,
+  MaxLength,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { ObjectType } from '../../common/enum/object-type.enum';
@@ -32,7 +33,7 @@ export class updateSpaceSkyObjectDTO {
   @Transform(({ value }: { value: unknown }) =>
     value === '' ? undefined : value,
   )
-  @IsDateString()
+  @IsPartialDate()
   discoveryDate?: string;
 
   @ApiProperty({ required: false, enum: ObjectType })
@@ -71,6 +72,7 @@ export class updateSpaceSkyObjectDTO {
     value === '' ? undefined : value,
   )
   @IsString()
+  @MaxLength(500)
   description?: string;
 
   @ApiProperty({ required: false, description: 'ID du découvreur' })

@@ -49,6 +49,7 @@ describe('GuessSkyObjectService', () => {
       name: 'Orion Nebula',
       constellationName: 'Orion',
       discoveryDate: new Date('1610-01-01'),
+      discoveryDatePrecision: 'day',
       objectType: 'nebula',
       magnitude: 4,
       distanceLightYears: 1344,

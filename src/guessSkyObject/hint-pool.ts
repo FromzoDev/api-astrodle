@@ -1,4 +1,5 @@
 import { SpaceSkyObject } from '../spaceSkyObject/space-sky-object.entity';
+import { formatPartialDate } from '../common/utils/partial-date';
 
 export interface HintDefinition {
   key: string;
@@ -9,7 +10,8 @@ export const HINT_POOL: HintDefinition[] = [
   { key: 'constellationName', resolve: (o) => o.constellationName },
   {
     key: 'discoveryDate',
-    resolve: (o) => o.discoveryDate?.toISOString().split('T')[0] ?? null,
+    resolve: (o) =>
+      formatPartialDate(o.discoveryDate, o.discoveryDatePrecision),
   },
   { key: 'objectType', resolve: (o) => o.objectType },
   { key: 'magnitude', resolve: (o) => o.magnitude },
@@ -38,11 +40,19 @@ export const HINT_POOL: HintDefinition[] = [
   },
   {
     key: 'discoverer.dateOfBirth',
-    resolve: (o) => o.discoverer?.dateOfBirth?.toISOString().split('T')[0] ?? null,
+    resolve: (o) =>
+      formatPartialDate(
+        o.discoverer?.dateOfBirth,
+        o.discoverer?.dateOfBirthPrecision,
+      ),
   },
   {
     key: 'discoverer.dateOfDeath',
-    resolve: (o) => o.discoverer?.dateOfDeath?.toISOString().split('T')[0] ?? null,
+    resolve: (o) =>
+      formatPartialDate(
+        o.discoverer?.dateOfDeath,
+        o.discoverer?.dateOfDeathPrecision,
+      ),
   },
   {
     key: 'discoverer.description',

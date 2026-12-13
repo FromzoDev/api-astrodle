@@ -31,6 +31,7 @@ describe('SpaceSkyObjectService', () => {
       name: 'Jupiter',
       constellationName: 'N/A',
       discoveryDate: new Date('1610-01-07'),
+      discoveryDatePrecision: 'day',
       objectType: ObjectType.Planet,
       magnitude: -2.9,
       distanceLightYears: 0,

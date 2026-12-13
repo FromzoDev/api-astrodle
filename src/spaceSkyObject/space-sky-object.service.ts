@@ -1,3 +1,4 @@
+import { toDateFields } from '../common/utils/partial-date';
 import {
   Injectable,
   HttpException,
@@ -81,7 +82,7 @@ export class SpaceSkyObjectService {
       const saved = await this.spaceSkyObjectRepository.createSpaceSkyObject({
         name: dto.name,
         constellationName: dto.constellationName,
-        discoveryDate: new Date(dto.discoveryDate),
+        ...toDateFields('discoveryDate', dto.discoveryDate),
         objectType: dto.objectType,
         magnitude: dto.magnitude,
         distanceLightYears: dto.distanceLightYears,
@@ -153,13 +154,12 @@ export class SpaceSkyObjectService {
         );
       }
 
+      const { discoveryDate, ...rest } = dto;
       const updated = await this.spaceSkyObjectRepository.updateSpaceSkyObject(
         id,
         {
-          ...dto,
-          ...(dto.discoveryDate && {
-            discoveryDate: new Date(dto.discoveryDate),
-          }),
+          ...rest,
+          ...toDateFields('discoveryDate', discoveryDate),
           discoverer,
           telescope,
           ...(objectImage && { objectImage }),

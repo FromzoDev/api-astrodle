@@ -24,7 +24,9 @@ describe('PersonalityService', () => {
     firstName: 'Galileo',
     lastName: 'Galilei',
     dateOfBirth: new Date('1564-02-15'),
+    dateOfBirthPrecision: 'day',
     dateOfDeath: new Date('1642-01-08'),
+    dateOfDeathPrecision: 'day',
     nationality: Country.Italy,
     profession: Profession.Astronomer,
     description: 'Astronome italien',
@@ -155,6 +157,8 @@ describe('PersonalityService', () => {
         ...dto,
         dateOfBirth: new Date(dto.dateOfBirth),
         dateOfDeath: new Date(dto.dateOfDeath as string),
+        dateOfBirthPrecision: 'day',
+        dateOfDeathPrecision: 'day',
       });
       expect(imageUploadService.uploadImage).not.toHaveBeenCalled();
     });

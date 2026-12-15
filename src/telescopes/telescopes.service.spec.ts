@@ -58,7 +58,7 @@ describe('TelescopeService', () => {
       name: 'Hubble',
       telescopeImage: undefined,
       telescopeLocation: TelescopeLocation.Space,
-      telescopeSpectrum: TelescopeSpectrum.Optical,
+      telescopeSpectrums: [TelescopeSpectrum.Optical],
       isAmateur: false,
       spaceOrganisations: [],
       amateurOwner: undefined,
@@ -171,7 +171,7 @@ describe('TelescopeService', () => {
     const dto: createTelescopeDTO = {
       name: 'Hubble',
       telescopeLocation: TelescopeLocation.Space,
-      telescopeSpectrum: TelescopeSpectrum.Optical,
+      telescopeSpectrums: [TelescopeSpectrum.Optical],
       isAmateur: false,
     };
 
@@ -186,7 +186,7 @@ describe('TelescopeService', () => {
         expect.objectContaining({
           name: dto.name,
           telescopeLocation: dto.telescopeLocation,
-          telescopeSpectrum: dto.telescopeSpectrum,
+          telescopeSpectrums: dto.telescopeSpectrums,
           isAmateur: false,
         }),
       );

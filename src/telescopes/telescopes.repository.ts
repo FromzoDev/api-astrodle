@@ -35,10 +35,6 @@ export class TelescopeRepository {
         field: 'telescope.telescopeLocation',
         value: options.telescopeLocation,
       },
-      {
-        field: 'telescope.telescopeSpectrum',
-        value: options.telescopeSpectrum,
-      },
       { field: 'telescope.isAmateur', value: options.isAmateur },
     ];
 
@@ -47,6 +43,20 @@ export class TelescopeRepository {
         queryBuilder,
         value,
         field,
+      );
+    }
+
+    if (options.telescopeSpectrums?.length) {
+      queryBuilder.andWhere(
+        'telescope.telescopeSpectrums && ARRAY[:...telescopeSpectrums]::varchar[]',
+        { telescopeSpectrums: options.telescopeSpectrums },
+      );
+    }
+
+    if (options.telescopeSpectrums?.length) {
+      queryBuilder.andWhere(
+        'telescope.telescopeSpectrums && ARRAY[:...telescopeSpectrums]::varchar[]',
+        { telescopeSpectrums: options.telescopeSpectrums },
       );
     }
 

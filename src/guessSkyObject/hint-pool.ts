@@ -67,7 +67,10 @@ export const HINT_POOL: HintDefinition[] = [
   },
   {
     key: 'telescope.telescopeSpectrum',
-    resolve: (o) => o.telescope?.telescopeSpectrum ?? null,
+    resolve: (o) =>
+      o.telescope?.telescopeSpectrums?.length
+        ? o.telescope.telescopeSpectrums.join(',')
+        : null,
   },
   {
     key: 'telescope.telescopeImage',

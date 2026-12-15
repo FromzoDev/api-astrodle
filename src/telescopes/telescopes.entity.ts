@@ -32,8 +32,8 @@ export class Telescope {
   @Column()
   telescopeLocation: TelescopeLocation;
 
-  @Column()
-  telescopeSpectrum: TelescopeSpectrum;
+  @Column('varchar', { array: true })
+  telescopeSpectrums: TelescopeSpectrum[];
 
   @Column({ default: false })
   isAmateur: boolean;

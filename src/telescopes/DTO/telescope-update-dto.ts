@@ -3,6 +3,7 @@ import {
   IsString,
   IsEnum,
   IsArray,
+  ArrayNotEmpty,
   IsInt,
   IsOptional,
   IsBoolean,
@@ -30,13 +31,19 @@ export class updateTelescopeDTO {
   @IsEnum(TelescopeLocation)
   telescopeLocation?: TelescopeLocation;
 
-  @ApiProperty({ required: false, enum: TelescopeSpectrum })
+  @ApiProperty({ required: false, enum: TelescopeSpectrum, isArray: true })
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>
-    value === '' ? undefined : value,
+    value === undefined || value === ''
+      ? undefined
+      : Array.isArray(value)
+        ? value
+        : [value],
   )
-  @IsEnum(TelescopeSpectrum)
-  telescopeSpectrum?: TelescopeSpectrum;
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsEnum(TelescopeSpectrum, { each: true })
+  telescopeSpectrums?: TelescopeSpectrum[];
 
   @ApiProperty({
     required: false,

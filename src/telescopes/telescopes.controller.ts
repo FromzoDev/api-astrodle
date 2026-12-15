@@ -77,7 +77,7 @@ export class TelescopeController {
       properties: {
         name: { type: 'string' },
         telescopeLocation: { type: 'string' },
-        telescopeSpectrum: { type: 'string' },
+        telescopeSpectrums: { type: 'array', items: { type: 'string' } },
         isAmateur: { type: 'boolean' },
         spaceOrganisationIds: { type: 'array', items: { type: 'number' } },
         amateurOwnerId: { type: 'number' },
@@ -108,7 +108,7 @@ export class TelescopeController {
       properties: {
         name: { type: 'string' },
         telescopeLocation: { type: 'string' },
-        telescopeSpectrum: { type: 'string' },
+        telescopeSpectrums: { type: 'array', items: { type: 'string' } },
         isAmateur: { type: 'boolean' },
         spaceOrganisationIds: { type: 'array', items: { type: 'number' } },
         amateurOwnerId: { type: 'number' },

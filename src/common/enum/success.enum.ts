@@ -48,4 +48,7 @@ export enum SuccessMessage {
   GUESS_SUBMITTED = 'Tentative soumise avec succès',
   GAME_STATS_FETCHED = 'Statistiques du jeu récupérées avec succès',
   GAMES_OVERVIEW_FETCHED = 'Aperçu des jeux récupéré avec succès',
+  FEEDBACK_CREATED = 'Merci pour votre retour !',
+  FEEDBACK_FETCHED_ALL = 'Retours récupérés avec succès',
+  FEEDBACK_UPDATED = 'Retour mis à jour avec succès',
 }

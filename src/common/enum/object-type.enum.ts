@@ -11,6 +11,8 @@ export enum ObjectType {
   PlanetaryNebula = 'planetary_nebula',
   SupernovaRemnant = 'supernova_remnant',
   Galaxy = 'galaxy',
+  GalaxyGroup = 'galaxy_group',
+  GalaxyCluster = 'galaxy_cluster',
   OpenCluster = 'open_cluster',
   GlobularCluster = 'globular_cluster',
 
@@ -71,6 +73,16 @@ export const ObjectTypeMetadata: Record<
     label: 'Galaxie',
     description:
       "Un vaste ensemble d'étoiles, de gaz et de poussière lié par la gravité.",
+  },
+  [ObjectType.GalaxyGroup]: {
+    label: 'Groupe de galaxies',
+    description:
+      "Un ensemble d'une dizaine à une cinquantaine de galaxies liées par la gravité, comme le Groupe local.",
+  },
+  [ObjectType.GalaxyCluster]: {
+    label: 'Amas de galaxies',
+    description:
+      'Une structure massive rassemblant des centaines à des milliers de galaxies liées par la gravité.',
   },
   [ObjectType.OpenCluster]: {
     label: 'Amas ouvert',

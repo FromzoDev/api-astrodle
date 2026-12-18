@@ -2,7 +2,7 @@ import {
   Entity,
   Column,
   PrimaryGeneratedColumn,
-  OneToOne,
+  ManyToOne,
   JoinColumn,
   CreateDateColumn,
   Unique,
@@ -18,7 +18,7 @@ export class DailyGameSchedule {
   @Column({ type: 'date' })
   date: string;
 
-  @OneToOne(() => GuessSkyObjectGame)
+  @ManyToOne(() => GuessSkyObjectGame)
   @JoinColumn({ name: 'guessSkyObjectGameId' })
   guessSkyObjectGame: GuessSkyObjectGame;
 

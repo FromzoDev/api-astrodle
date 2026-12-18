@@ -32,8 +32,8 @@ export class Telescope {
   @Column()
   telescopeLocation: TelescopeLocation;
 
-  @Column()
-  telescopeSpectrum: TelescopeSpectrum;
+  @Column('varchar', { array: true })
+  telescopeSpectrums: TelescopeSpectrum[];
 
   @Column({ default: false })
   isAmateur: boolean;
@@ -60,6 +60,12 @@ export class Telescope {
 
   @OneToMany(() => SpaceSkyObject, (spaceSkyObject) => spaceSkyObject.telescope)
   observations?: SpaceSkyObject[];
+
+  @ManyToMany(
+    () => SpaceSkyObject,
+    (spaceSkyObject) => spaceSkyObject.secondaryTelescopes,
+  )
+  secondaryObservations?: SpaceSkyObject[];
 
   @CreateDateColumn()
   createdAt: Date;

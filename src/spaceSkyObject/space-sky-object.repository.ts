@@ -22,7 +22,11 @@ export class SpaceSkyObjectRepository {
     let queryBuilder = this.spaceSkyObjectRepository
       .createQueryBuilder('spaceSkyObject')
       .leftJoinAndSelect('spaceSkyObject.discoverer', 'discoverer')
-      .leftJoinAndSelect('spaceSkyObject.telescope', 'telescope');
+      .leftJoinAndSelect('spaceSkyObject.telescope', 'telescope')
+      .leftJoinAndSelect(
+        'spaceSkyObject.secondaryTelescopes',
+        'secondaryTelescope',
+      );
 
     queryBuilder = this.filterService.applySearch(
       queryBuilder,
@@ -53,9 +57,14 @@ export class SpaceSkyObjectRepository {
     }
 
     if (options.telescopeId !== undefined) {
-      queryBuilder.andWhere('telescope.id = :telescopeId', {
-        telescopeId: options.telescopeId,
-      });
+      queryBuilder.andWhere(
+        `(telescope.id = :telescopeId OR EXISTS (
+          SELECT 1 FROM space_sky_object_secondary_telescope sst
+          WHERE sst."spaceSkyObjectId" = spaceSkyObject.id
+            AND sst."telescopeId" = :telescopeId
+        ))`,
+        { telescopeId: options.telescopeId },
+      );
     }
 
     queryBuilder = this.filterService.applyOrderFilter(
@@ -76,7 +85,7 @@ export class SpaceSkyObjectRepository {
   async findOneById(id: number): Promise<SpaceSkyObject | null> {
     return this.spaceSkyObjectRepository.findOne({
       where: { id },
-      relations: ['discoverer', 'telescope'],
+      relations: ['discoverer', 'telescope', 'secondaryTelescopes'],
     });
   }
 

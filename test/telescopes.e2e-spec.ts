@@ -91,7 +91,7 @@ describe('Telescopes (e2e)', () => {
         .set('Authorization', bearer(token))
         .field('name', 'Hubble')
         .field('telescopeLocation', TelescopeLocation.Space)
-        .field('telescopeSpectrum', TelescopeSpectrum.Optical)
+        .field('telescopeSpectrums', TelescopeSpectrum.Optical)
         .expect(403);
     });
 
@@ -108,7 +108,7 @@ describe('Telescopes (e2e)', () => {
         .set('Authorization', bearer(token))
         .field('name', 'Hubble')
         .field('telescopeLocation', TelescopeLocation.Space)
-        .field('telescopeSpectrum', TelescopeSpectrum.Optical)
+        .field('telescopeSpectrums', TelescopeSpectrum.Optical)
         .field('spaceOrganisationIds', String(org.id))
         .expect(201);
 
@@ -129,7 +129,7 @@ describe('Telescopes (e2e)', () => {
         .set('Authorization', bearer(token))
         .field('name', 'Backyard scope')
         .field('telescopeLocation', TelescopeLocation.Ground)
-        .field('telescopeSpectrum', TelescopeSpectrum.Optical)
+        .field('telescopeSpectrums', TelescopeSpectrum.Optical)
         .field('isAmateur', 'true')
         .field('amateurOwnerId', String(owner.id))
         .expect(201);
@@ -150,7 +150,7 @@ describe('Telescopes (e2e)', () => {
         .set('Authorization', bearer(token))
         .field('name', 'Backyard scope')
         .field('telescopeLocation', TelescopeLocation.Ground)
-        .field('telescopeSpectrum', TelescopeSpectrum.Optical)
+        .field('telescopeSpectrums', TelescopeSpectrum.Optical)
         .field('isAmateur', 'true')
         .field('spaceOrganisationIds', String(org.id))
         .expect(400);
@@ -169,7 +169,7 @@ describe('Telescopes (e2e)', () => {
         .set('Authorization', bearer(token))
         .field('name', 'Pro scope')
         .field('telescopeLocation', TelescopeLocation.Ground)
-        .field('telescopeSpectrum', TelescopeSpectrum.Optical)
+        .field('telescopeSpectrums', TelescopeSpectrum.Optical)
         .field('amateurOwnerId', String(owner.id))
         .expect(400);
     });
@@ -182,13 +182,13 @@ describe('Telescopes (e2e)', () => {
         .set('Authorization', bearer(token))
         .field('name', 'Backyard scope')
         .field('telescopeLocation', TelescopeLocation.Ground)
-        .field('telescopeSpectrum', TelescopeSpectrum.Optical)
+        .field('telescopeSpectrums', TelescopeSpectrum.Optical)
         .field('isAmateur', 'true')
         .field('amateurOwnerId', '999999')
         .expect(400);
     });
 
-    it('rejects an invalid telescopeSpectrum', async () => {
+    it('rejects an invalid telescopeSpectrums', async () => {
       const { token } = await createAuthenticatedUser(app, [Role.Moderator]);
 
       await request(app.getHttpServer())
@@ -196,7 +196,7 @@ describe('Telescopes (e2e)', () => {
         .set('Authorization', bearer(token))
         .field('name', 'Hubble')
         .field('telescopeLocation', TelescopeLocation.Space)
-        .field('telescopeSpectrum', 'NotASpectrum')
+        .field('telescopeSpectrums', 'NotASpectrum')
         .expect(400);
     });
   });

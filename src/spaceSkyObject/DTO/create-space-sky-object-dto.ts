@@ -1,14 +1,16 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { IsPartialDate } from '../../common/utils/partial-date';
 import {
   IsString,
   IsEnum,
   IsNumber,
-  IsDateString,
   IsOptional,
   IsInt,
+  MaxLength,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { ObjectType } from '../../common/enum/object-type.enum';
+import { toNumberArray } from './to-number-array';
 
 export class createSpaceSkyObjectDTO {
   @ApiProperty()
@@ -20,7 +22,7 @@ export class createSpaceSkyObjectDTO {
   constellationName: string;
 
   @ApiProperty({ example: '1610-11-26' })
-  @IsDateString()
+  @IsPartialDate()
   discoveryDate: string;
 
   @ApiProperty({ enum: ObjectType })
@@ -47,6 +49,7 @@ export class createSpaceSkyObjectDTO {
 
   @ApiProperty()
   @IsString()
+  @MaxLength(500)
   description: string;
 
   @ApiProperty({ required: false, description: 'ID du découvreur' })
@@ -66,4 +69,14 @@ export class createSpaceSkyObjectDTO {
   @Type(() => Number)
   @IsInt()
   telescopeId?: number;
+
+  @ApiProperty({
+    required: false,
+    type: [Number],
+    description: 'IDs des télescopes secondaires (composition)',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => toNumberArray(value))
+  @IsInt({ each: true })
+  secondaryTelescopeIds?: number[];
 }

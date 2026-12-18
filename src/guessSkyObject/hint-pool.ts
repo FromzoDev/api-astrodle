@@ -1,7 +1,9 @@
 import { SpaceSkyObject } from '../spaceSkyObject/space-sky-object.entity';
+import { formatPartialDate } from '../common/utils/partial-date';
 
 export interface HintDefinition {
   key: string;
+  optional?: boolean;
   resolve: (object: SpaceSkyObject) => string | number | null;
 }
 
@@ -9,7 +11,8 @@ export const HINT_POOL: HintDefinition[] = [
   { key: 'constellationName', resolve: (o) => o.constellationName },
   {
     key: 'discoveryDate',
-    resolve: (o) => o.discoveryDate?.toISOString().split('T')[0] ?? null,
+    resolve: (o) =>
+      formatPartialDate(o.discoveryDate, o.discoveryDatePrecision),
   },
   { key: 'objectType', resolve: (o) => o.objectType },
   { key: 'magnitude', resolve: (o) => o.magnitude },
@@ -38,11 +41,19 @@ export const HINT_POOL: HintDefinition[] = [
   },
   {
     key: 'discoverer.dateOfBirth',
-    resolve: (o) => o.discoverer?.dateOfBirth?.toISOString().split('T')[0] ?? null,
+    resolve: (o) =>
+      formatPartialDate(
+        o.discoverer?.dateOfBirth,
+        o.discoverer?.dateOfBirthPrecision,
+      ),
   },
   {
     key: 'discoverer.dateOfDeath',
-    resolve: (o) => o.discoverer?.dateOfDeath?.toISOString().split('T')[0] ?? null,
+    resolve: (o) =>
+      formatPartialDate(
+        o.discoverer?.dateOfDeath,
+        o.discoverer?.dateOfDeathPrecision,
+      ),
   },
   {
     key: 'discoverer.description',
@@ -56,10 +67,26 @@ export const HINT_POOL: HintDefinition[] = [
   },
   {
     key: 'telescope.telescopeSpectrum',
-    resolve: (o) => o.telescope?.telescopeSpectrum ?? null,
+    resolve: (o) =>
+      o.telescope?.telescopeSpectrums?.length
+        ? o.telescope.telescopeSpectrums.join(',')
+        : null,
   },
   {
     key: 'telescope.telescopeImage',
     resolve: (o) => o.telescope?.telescopeImage ?? null,
+  },
+  {
+    key: 'telescope.secondaryTelescopes',
+    optional: true,
+    resolve: (o) =>
+      o.secondaryTelescopes?.length
+        ? JSON.stringify(
+            o.secondaryTelescopes.map((t) => ({
+              name: t.name,
+              image: t.telescopeImage ?? null,
+            })),
+          )
+        : null,
   },
 ];

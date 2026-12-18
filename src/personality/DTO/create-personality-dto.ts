@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsEnum, IsDateString, IsOptional } from 'class-validator';
+import { IsPartialDate } from '../../common/utils/partial-date';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  MaxLength,
+} from 'class-validator';
 import { Country } from '../../common/enum/country.enum';
 import { Profession } from '../../common/enum/profession.enum';
 
@@ -13,12 +19,12 @@ export class createPersonalityDTO {
   lastName: string;
 
   @ApiProperty({ example: '1564-02-15' })
-  @IsDateString()
+  @IsPartialDate()
   dateOfBirth: string;
 
   @ApiProperty({ required: false, example: '1642-01-08' })
   @IsOptional()
-  @IsDateString()
+  @IsPartialDate()
   dateOfDeath?: string;
 
   @ApiProperty({ enum: Country })
@@ -31,5 +37,6 @@ export class createPersonalityDTO {
 
   @ApiProperty()
   @IsString()
+  @MaxLength(500)
   description: string;
 }

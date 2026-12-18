@@ -20,11 +20,19 @@ export class TelescopeQueryDto extends FilterDto {
   @ApiProperty({
     required: false,
     enum: TelescopeSpectrum,
-    description: 'Filtrer par spectre',
+    isArray: true,
+    description: 'Filtrer par spectre (au moins un des spectres fournis)',
   })
   @IsOptional()
-  @IsEnum(TelescopeSpectrum)
-  telescopeSpectrum?: TelescopeSpectrum;
+  @Transform(({ value }: { value: unknown }) =>
+    value === undefined || value === ''
+      ? undefined
+      : Array.isArray(value)
+        ? value
+        : [value],
+  )
+  @IsEnum(TelescopeSpectrum, { each: true })
+  telescopeSpectrums?: TelescopeSpectrum[];
 
   @ApiProperty({
     required: false,
@@ -50,10 +58,10 @@ export class TelescopeQueryDto extends FilterDto {
 
   @ApiProperty({
     required: false,
-    enum: ['name', 'createdAt', 'telescopeLocation', 'telescopeSpectrum'],
+    enum: ['name', 'createdAt', 'telescopeLocation'],
     description: 'Champ sur lequel trier les résultats',
   })
   @IsOptional()
-  @IsIn(['name', 'createdAt', 'telescopeLocation', 'telescopeSpectrum'])
+  @IsIn(['name', 'createdAt', 'telescopeLocation'])
   orderBy?: string;
 }

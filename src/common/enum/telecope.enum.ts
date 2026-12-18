@@ -5,7 +5,9 @@ export enum TelescopeLocation {
 
 export enum TelescopeSpectrum {
   Optical = 'Optical',
-  Infrared = 'Infrared',
+  NearInfrared = 'NearInfrared',
+  MidInfrared = 'MidInfrared',
+  FarInfrared = 'FarInfrared',
   Ultraviolet = 'Ultraviolet',
   XRay = 'XRay',
   GammaRay = 'GammaRay',

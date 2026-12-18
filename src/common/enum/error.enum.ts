@@ -23,6 +23,8 @@ export enum ErrorMessage {
   GAME_NOT_AVAILABLE = "Le jeu n'est pas disponible dans ce mode.",
   GAME_SESSION_NOT_FOUND = 'Session de jeu introuvable',
   GAME_SESSION_ALREADY_FINISHED = 'La session de jeu est déjà terminée.',
-  GAME_CONFIG_NOT_FOUND = 'Configuration de jeu introuvable.',
+  GUESS_SKY_OBJECT_GAME_NOT_FOUND = 'Objet du jeu introuvable.',
+  GUESS_SKY_OBJECT_GAME_IS_TODAYS = "Impossible de supprimer l'objet du jour.",
+  GAME_CONFIG_NOT_FOUND ='Configuration de jeu introuvable.',
   GAME_CONFIG_ALREADY_EXISTS = 'La configuration de jeu existe déjà pour ce type et ce mode.',
 }

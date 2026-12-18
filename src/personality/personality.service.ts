@@ -1,3 +1,4 @@
+import { toDateFields } from '../common/utils/partial-date';
 import {
   Injectable,
   HttpException,
@@ -56,10 +57,11 @@ export class PersonalityService {
     file?: MulterFile,
   ): Promise<Personality> {
     try {
+      const { dateOfBirth, dateOfDeath, ...rest } = dto;
       const saved = await this.personalityRepository.createPersonality({
-        ...dto,
-        dateOfBirth: new Date(dto.dateOfBirth),
-        dateOfDeath: dto.dateOfDeath ? new Date(dto.dateOfDeath) : undefined,
+        ...rest,
+        ...toDateFields('dateOfBirth', dateOfBirth),
+        ...toDateFields('dateOfDeath', dateOfDeath),
       });
 
       if (file) {
@@ -109,10 +111,11 @@ export class PersonalityService {
         );
       }
 
+      const { dateOfBirth, dateOfDeath, ...rest } = dto;
       const updated = await this.personalityRepository.updatePersonality(id, {
-        ...dto,
-        ...(dto.dateOfBirth && { dateOfBirth: new Date(dto.dateOfBirth) }),
-        ...(dto.dateOfDeath && { dateOfDeath: new Date(dto.dateOfDeath) }),
+        ...rest,
+        ...toDateFields('dateOfBirth', dateOfBirth),
+        ...toDateFields('dateOfDeath', dateOfDeath),
         ...(personalityImage && { personalityImage }),
       });
 

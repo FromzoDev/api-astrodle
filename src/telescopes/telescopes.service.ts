@@ -91,7 +91,7 @@ export class TelescopeService {
       const telescope = await this.telescopeRepository.createTelescope({
         name: dto.name,
         telescopeLocation: dto.telescopeLocation,
-        telescopeSpectrum: dto.telescopeSpectrum,
+        telescopeSpectrums: dto.telescopeSpectrums,
         isAmateur: dto.isAmateur ?? false,
         spaceOrganisations,
         amateurOwner,

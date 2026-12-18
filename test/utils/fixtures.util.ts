@@ -42,7 +42,7 @@ export async function seedTelescope(
   return dataSource.getRepository(Telescope).save({
     name: `Telescope_${unique()}`,
     telescopeLocation: TelescopeLocation.Ground,
-    telescopeSpectrum: TelescopeSpectrum.Optical,
+    telescopeSpectrums: [TelescopeSpectrum.Optical],
     isAmateur: false,
     ...overrides,
   });

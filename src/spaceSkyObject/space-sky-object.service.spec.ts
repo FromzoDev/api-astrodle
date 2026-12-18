@@ -31,6 +31,7 @@ describe('SpaceSkyObjectService', () => {
       name: 'Jupiter',
       constellationName: 'N/A',
       discoveryDate: new Date('1610-01-07'),
+      discoveryDatePrecision: 'day',
       objectType: ObjectType.Planet,
       magnitude: -2.9,
       distanceLightYears: 0,
@@ -76,10 +77,10 @@ describe('SpaceSkyObjectService', () => {
     > = {
       findOneById: jest.fn(),
     };
-    const telescopeRepositoryMock: Partial<jest.Mocked<TelescopeRepository>> =
-      {
-        findOneById: jest.fn(),
-      };
+    const telescopeRepositoryMock: Partial<jest.Mocked<TelescopeRepository>> = {
+      findOneById: jest.fn(),
+      findByIds: jest.fn(),
+    };
     const imageUploadServiceMock: Partial<jest.Mocked<ImageUploadService>> = {
       uploadImage: jest.fn(),
       deleteImageByUrl: jest.fn(),
@@ -153,9 +154,7 @@ describe('SpaceSkyObjectService', () => {
     it('throws NotFoundException when not found', async () => {
       repository.findOneById.mockResolvedValue(null);
 
-      await expect(service.findOneById(999)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.findOneById(999)).rejects.toThrow(NotFoundException);
     });
 
     it('wraps unexpected repository errors in InternalServerErrorException', async () => {
@@ -172,9 +171,7 @@ describe('SpaceSkyObjectService', () => {
       const created = buildSkyObject();
       repository.createSpaceSkyObject.mockResolvedValue(created);
 
-      const result = await service.createSpaceSkyObject(
-        validCreateDto as any,
-      );
+      const result = await service.createSpaceSkyObject(validCreateDto as any);
 
       expect(result).toEqual(created);
       expect(personalityRepository.findOneById).not.toHaveBeenCalled();
@@ -274,9 +271,7 @@ describe('SpaceSkyObjectService', () => {
     });
 
     it('wraps unexpected repository errors in InternalServerErrorException', async () => {
-      repository.createSpaceSkyObject.mockRejectedValue(
-        new Error('db down'),
-      );
+      repository.createSpaceSkyObject.mockRejectedValue(new Error('db down'));
 
       await expect(
         service.createSpaceSkyObject(validCreateDto as any),
@@ -377,11 +372,7 @@ describe('SpaceSkyObjectService', () => {
       repository.updateSpaceSkyObject.mockResolvedValue(updated);
 
       const file = buildFile();
-      const result = await service.updateSpaceSkyObject(
-        1,
-        {} as any,
-        file,
-      );
+      const result = await service.updateSpaceSkyObject(1, {} as any, file);
 
       expect(imageUploadService.uploadImage).toHaveBeenCalledWith(
         file,
@@ -414,20 +405,142 @@ describe('SpaceSkyObjectService', () => {
       repository.findOneById.mockResolvedValue(buildSkyObject());
       repository.updateSpaceSkyObject.mockResolvedValue(null);
 
-      await expect(
-        service.updateSpaceSkyObject(1, {} as any),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.updateSpaceSkyObject(1, {} as any)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('wraps unexpected repository errors in InternalServerErrorException', async () => {
       repository.findOneById.mockResolvedValue(buildSkyObject());
-      repository.updateSpaceSkyObject.mockRejectedValue(
-        new Error('db down'),
+      repository.updateSpaceSkyObject.mockRejectedValue(new Error('db down'));
+
+      await expect(service.updateSpaceSkyObject(1, {} as any)).rejects.toThrow(
+        InternalServerErrorException,
       );
+    });
+  });
+
+  describe('secondary telescopes (create)', () => {
+    const hubble = { id: 3, name: 'Hubble' } as unknown as Telescope;
+    const webb = { id: 4, name: 'Webb' } as unknown as Telescope;
+    const chandra = { id: 5, name: 'Chandra' } as unknown as Telescope;
+
+    it('saves the secondary telescopes with the main one', async () => {
+      telescopeRepository.findOneById.mockResolvedValue(hubble);
+      telescopeRepository.findByIds.mockResolvedValue([webb, chandra]);
+      repository.createSpaceSkyObject.mockResolvedValue(buildSkyObject());
+
+      await service.createSpaceSkyObject({
+        ...validCreateDto,
+        telescopeId: 3,
+        secondaryTelescopeIds: [4, 5, 4],
+      } as any);
+
+      expect(telescopeRepository.findByIds).toHaveBeenCalledWith([4, 5]);
+      expect(repository.createSpaceSkyObject).toHaveBeenCalledWith(
+        expect.objectContaining({
+          telescope: hubble,
+          secondaryTelescopes: [webb, chandra],
+        }),
+      );
+    });
+
+    it('rejects secondary telescopes without a main telescope', async () => {
+      await expect(
+        service.createSpaceSkyObject({
+          ...validCreateDto,
+          secondaryTelescopeIds: [4],
+        } as any),
+      ).rejects.toThrow(BadRequestException);
+      expect(repository.createSpaceSkyObject).not.toHaveBeenCalled();
+    });
+
+    it('rejects the main telescope listed as secondary', async () => {
+      telescopeRepository.findOneById.mockResolvedValue(hubble);
 
       await expect(
-        service.updateSpaceSkyObject(1, {} as any),
-      ).rejects.toThrow(InternalServerErrorException);
+        service.createSpaceSkyObject({
+          ...validCreateDto,
+          telescopeId: 3,
+          secondaryTelescopeIds: [3],
+        } as any),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('rejects an unknown secondary telescope', async () => {
+      telescopeRepository.findOneById.mockResolvedValue(hubble);
+      telescopeRepository.findByIds.mockResolvedValue([webb]);
+
+      await expect(
+        service.createSpaceSkyObject({
+          ...validCreateDto,
+          telescopeId: 3,
+          secondaryTelescopeIds: [4, 99],
+        } as any),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('secondary telescopes (update)', () => {
+    const hubble = { id: 3, name: 'Hubble' } as unknown as Telescope;
+    const webb = { id: 4, name: 'Webb' } as unknown as Telescope;
+
+    it('leaves secondary telescopes untouched when not provided', async () => {
+      repository.findOneById.mockResolvedValue(
+        buildSkyObject({ telescope: hubble, secondaryTelescopes: [webb] }),
+      );
+      repository.updateSpaceSkyObject.mockResolvedValue(buildSkyObject());
+
+      await service.updateSpaceSkyObject(1, { name: 'X' } as any);
+
+      const payload = repository.updateSpaceSkyObject.mock.calls[0][1];
+      expect(payload).not.toHaveProperty('secondaryTelescopes');
+      expect(payload).not.toHaveProperty('secondaryTelescopeIds');
+    });
+
+    it('replaces the secondary telescopes when provided', async () => {
+      repository.findOneById.mockResolvedValue(
+        buildSkyObject({ telescope: hubble }),
+      );
+      telescopeRepository.findByIds.mockResolvedValue([webb]);
+      repository.updateSpaceSkyObject.mockResolvedValue(buildSkyObject());
+
+      await service.updateSpaceSkyObject(1, {
+        secondaryTelescopeIds: [4],
+      } as any);
+
+      expect(repository.updateSpaceSkyObject).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ secondaryTelescopes: [webb] }),
+      );
+    });
+
+    it('clears the secondary telescopes with an empty list', async () => {
+      repository.findOneById.mockResolvedValue(
+        buildSkyObject({ telescope: hubble, secondaryTelescopes: [webb] }),
+      );
+      repository.updateSpaceSkyObject.mockResolvedValue(buildSkyObject());
+
+      await service.updateSpaceSkyObject(1, {
+        secondaryTelescopeIds: [],
+      } as any);
+
+      expect(telescopeRepository.findByIds).not.toHaveBeenCalled();
+      expect(repository.updateSpaceSkyObject).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ secondaryTelescopes: [] }),
+      );
+    });
+
+    it('rejects changing the main telescope to one already secondary', async () => {
+      repository.findOneById.mockResolvedValue(
+        buildSkyObject({ telescope: hubble, secondaryTelescopes: [webb] }),
+      );
+      telescopeRepository.findOneById.mockResolvedValue(webb);
+
+      await expect(
+        service.updateSpaceSkyObject(1, { telescopeId: 4 } as any),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 
@@ -452,9 +565,7 @@ describe('SpaceSkyObjectService', () => {
 
     it('wraps unexpected repository errors in InternalServerErrorException', async () => {
       repository.findOneById.mockResolvedValue(buildSkyObject());
-      repository.deleteSpaceSkyObject.mockRejectedValue(
-        new Error('db down'),
-      );
+      repository.deleteSpaceSkyObject.mockRejectedValue(new Error('db down'));
 
       await expect(service.deleteSpaceSkyObject(1)).rejects.toThrow(
         InternalServerErrorException,

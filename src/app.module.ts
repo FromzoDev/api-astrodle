@@ -28,6 +28,7 @@ import { GuessSkyObjectModule } from './guessSkyObject/guess-sky-object.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { GameCleanupModule } from './game/game-cleanup/game-cleanup.module';
+import { FeedbackModule } from './feedback/feedback.module';
 
 @Module({
   imports: [
@@ -70,6 +71,7 @@ import { GameCleanupModule } from './game/game-cleanup/game-cleanup.module';
     GuessSkyObjectModule,
     DashboardModule,
     GameCleanupModule,
+    FeedbackModule,
   ],
 
   controllers: [AppController],

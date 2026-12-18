@@ -4,6 +4,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { Feedback } from './feedback.entity';
 import { FeedbackRepository } from './feedback.repository';
 import { CreateFeedbackDto } from './DTO/create-feedback-dto';
@@ -33,6 +34,14 @@ export class FeedbackService {
     } catch {
       throw new InternalServerErrorException(ErrorMessage.GLOBAL_ERROR_MESSAGE);
     }
+  }
+
+  // Durée de conservation annoncée dans la politique de confidentialité : 1 an.
+  @Cron(CronExpression.EVERY_DAY_AT_3AM)
+  async deleteExpiredFeedbacks(): Promise<void> {
+    const limit = new Date();
+    limit.setFullYear(limit.getFullYear() - 1);
+    await this.feedbackRepository.deleteCreatedBefore(limit);
   }
 
   async findPaginated(

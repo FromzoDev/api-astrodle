@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { LessThan, Repository } from 'typeorm';
 import { Feedback } from './feedback.entity';
 import { PaginationService } from '../shared/pagination/pagination.service';
 import { PaginationResult } from '../shared/pagination/pagination.interface';
@@ -51,6 +51,13 @@ export class FeedbackRepository {
 
   async createFeedback(data: Partial<Feedback>): Promise<Feedback> {
     return this.feedbackRepository.save(this.feedbackRepository.create(data));
+  }
+
+  async deleteCreatedBefore(date: Date): Promise<number> {
+    const result = await this.feedbackRepository.delete({
+      createdAt: LessThan(date),
+    });
+    return result.affected ?? 0;
   }
 
   async saveFeedback(feedback: Feedback): Promise<Feedback> {

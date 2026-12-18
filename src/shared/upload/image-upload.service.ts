@@ -1,10 +1,23 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  Logger,
+  OnModuleInit,
+} from '@nestjs/common';
 import { Client } from 'minio';
 import { randomUUID } from 'crypto';
 import { MulterFile } from '../../types/multer-file.type';
 
 @Injectable()
-export class ImageUploadService {
+export class ImageUploadService implements OnModuleInit {
+  private readonly logger = new Logger(ImageUploadService.name);
+  private static readonly PUBLIC_PREFIXES = [
+    'users',
+    'space-organisations',
+    'personalities',
+    'space-sky-objects',
+    'telescopes',
+  ];
   private readonly client: Client;
   private readonly bucket: string;
   private readonly publicUrl: string;
@@ -22,6 +35,31 @@ export class ImageUploadService {
     this.bucket = process.env.MINIO_BUCKET;
     this.publicUrl = process.env.MINIO_PUBLIC_URL;
     this.urlStyle = process.env.MINIO_URL_STYLE as 'path' | 'virtual-host';
+  }
+
+  // Replaces the former `minio-init` container (minio/mc is no longer published).
+  async onModuleInit(): Promise<void> {
+    try {
+      if (!(await this.client.bucketExists(this.bucket))) {
+        await this.client.makeBucket(this.bucket);
+      }
+      const policy = {
+        Version: '2012-10-17',
+        Statement: [
+          {
+            Effect: 'Allow',
+            Principal: { AWS: ['*'] },
+            Action: ['s3:GetObject'],
+            Resource: ImageUploadService.PUBLIC_PREFIXES.map(
+              (p) => `arn:aws:s3:::${this.bucket}/${p}/*`,
+            ),
+          },
+        ],
+      };
+      await this.client.setBucketPolicy(this.bucket, JSON.stringify(policy));
+    } catch (err) {
+      this.logger.warn(`Bucket init failed: ${(err as Error).message}`);
+    }
   }
 
   async uploadImage(

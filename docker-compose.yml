@@ -16,7 +16,7 @@ services:
       - default
 
   minio:
-    image: quay.io/minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest
     container_name: astrodle-minio
     command: server /data --console-address ":9001"
     ports:
@@ -28,30 +28,7 @@ services:
     volumes:
       - minio_data:/data
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
-  minio-init:
-    image: quay.io/minio/mc:latest
-    container_name: astrodle-minio-init
-    restart: "no"
-    depends_on:
-      minio:
-        condition: service_healthy
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 astrodle-dev-key astrodle-dev-secret-key;
-      mc mb --ignore-existing local/astrodle;
-      mc anonymous set download local/astrodle/users;
-      mc anonymous set download local/astrodle/space-organisations;
-      mc anonymous set download local/astrodle/personalities;
-      mc anonymous set download local/astrodle/space-sky-objects;
-      mc anonymous set download local/astrodle/telescopes;
-      exit 0;
-      "
   app:
     build:
       context: .

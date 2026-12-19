@@ -18,6 +18,8 @@ services:
   minio:
     image: cgr.dev/chainguard/minio:latest
     container_name: astrodle-minio
+    # Chainguard runs as nonroot by default but the minio_data volume is created root-owned.
+    user: "0:0"
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"

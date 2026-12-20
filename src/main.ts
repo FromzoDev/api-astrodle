@@ -31,14 +31,10 @@ async function bootstrap() {
   });
 
   app.enableCors({
-    origin: [
-      'http://localhost:3001',
-      'http://localhost:3002',
-      'http://example.com',
-      'https://panel-preprod.astrodle.fr',
-      'https://preprod.astrodle.fr',
-      'http://192.168.1.11:3002',
-    ],
+    origin: (process.env.CORS_ORIGINS ?? '')
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean),
     credentials: true,
   });
 

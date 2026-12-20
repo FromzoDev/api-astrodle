@@ -7,26 +7,24 @@ services:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=${POSTGRES_DB}
-    container_name: postgres
     volumes:
-      - ./pgdata:/var/lib/postgresql/data
-    ports:
-      - '5434:5432'
+      - pgdata:/var/lib/postgresql/data
+    expose:
+      - '5432'
     networks:
       - default
 
   minio:
     image: cgr.dev/chainguard/minio:latest
-    container_name: astrodle-minio
     # Chainguard runs as nonroot by default but the minio_data volume is created root-owned.
     user: "0:0"
     command: server /data --console-address ":9001"
-    ports:
-      - "9000:9000"
-      - "9001:9001"
+    expose:
+      - "9000"
+      - "9001"
     environment:
-      MINIO_ROOT_USER: astrodle-dev-key
-      MINIO_ROOT_PASSWORD: astrodle-dev-secret-key
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-astrodle-dev-key}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-astrodle-dev-secret-key}
     volumes:
       - minio_data:/data
     restart: unless-stopped
@@ -35,9 +33,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: nest-docker-postgres
-    ports:
-      - '3001:3000'
+    restart: unless-stopped
+    expose:
+      - '3000'
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
@@ -53,21 +51,6 @@ services:
       - db
       - minio
     env_file: .env
-    networks:
-      - default
-    command: npm run start:dev
-
-  pgadmin:
-    image: dpage/pgadmin4
-    restart: always
-    container_name: nest-pgadmin4
-    environment:
-      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_DEFAULT_EMAIL}
-      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_DEFAULT_PASSWORD}
-    ports:
-      - '5050:80'
-    depends_on:
-      - db
     networks:
       - default
 

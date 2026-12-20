@@ -37,7 +37,7 @@ export class SpaceSkyObject {
   @Column({ type: 'decimal', precision: 5, scale: 2 })
   magnitude: number;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2 })
+  @Column({ type: 'decimal', precision: 20, scale: 10 })
   distanceLightYears: number;
 
   @Column({ nullable: true })

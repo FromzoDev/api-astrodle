@@ -11,9 +11,25 @@ services:
     volumes:
       - ./pgdata:/var/lib/postgresql/data
     ports:
-      - '5432:5432'
+      - '5434:5432'
     networks:
       - default
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: astrodle-minio
+    # Chainguard runs as nonroot by default but the minio_data volume is created root-owned.
+    user: "0:0"
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: astrodle-dev-key
+      MINIO_ROOT_PASSWORD: astrodle-dev-secret-key
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
 
   app:
     build:
@@ -21,14 +37,25 @@ services:
       dockerfile: Dockerfile
     container_name: nest-docker-postgres
     ports:
-      - '3000:3000'
+      - '3001:3000'
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-minio}
+      MINIO_PORT: ${MINIO_PORT:-9000}
+      MINIO_USE_SSL: ${MINIO_USE_SSL:-false}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-astrodle-dev-key}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-astrodle-dev-secret-key}
+      MINIO_BUCKET: ${MINIO_BUCKET:-astrodle}
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://localhost:9000}
+      MINIO_URL_STYLE: ${MINIO_URL_STYLE:-path}
     depends_on:
       - db
-    volumes:
-      - ./src:/app/src
-      - ./uploads:/app/uploads
+      - minio
+    env_file: .env
     networks:
       - default
+    command: npm run start:dev
 
   pgadmin:
     image: dpage/pgadmin4
@@ -46,6 +73,7 @@ services:
 
 volumes:
   pgdata:
+  minio_data:
 
 
 networks:
